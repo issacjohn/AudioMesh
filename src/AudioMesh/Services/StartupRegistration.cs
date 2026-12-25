@@ -29,7 +29,7 @@ public static class StartupRegistration
         }
     }
 
-    public static void SetEnabled(bool enabled)
+    public static void SetEnabled(bool enabled, bool minimized = true)
     {
         try
         {
@@ -48,7 +48,10 @@ public static class StartupRegistration
 
             if (string.IsNullOrWhiteSpace(exe)) return;
 
-            key.SetValue(ValueName, $"\"{exe}\" --autostart", RegistryValueKind.String);
+            string command = minimized
+                ? $"\"{exe}\" --autostart --minimized"
+                : $"\"{exe}\" --autostart";
+            key.SetValue(ValueName, command, RegistryValueKind.String);
         }
         catch
         {

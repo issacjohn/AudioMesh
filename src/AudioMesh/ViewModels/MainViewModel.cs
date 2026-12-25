@@ -49,6 +49,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _isRescanning;
     private bool _autoStart;
     private bool _launchAtLogin;
+    private bool _startMinimized;
+    private bool _isInitializing = true;
+    private bool _initialized;
+    private static readonly Brush BadgeLiveBrush = Freeze("#00E5FF");
+    private static readonly Brush BadgeIdleBrush = Freeze("#8CABC0");
     private LatencyMode _latencyMode;
     private LatencyOption _selectedLatencyOption = LatencyOption.For(LatencyMode.Stable);
     private bool _isEqOpen;
@@ -79,7 +84,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _monoOutput = _settings.MonoOutput;
         _autoStart = _settings.AutoStart;
         _launchAtLogin = _settings.LaunchAtLogin;
-        StartupRegistration.SetEnabled(_launchAtLogin);
+        _startMinimized = _settings.StartMinimized ?? true;
+        StartupRegistration.SetEnabled(_launchAtLogin, _startMinimized);
         _latencyMode = ParseLatencyMode(_settings);
         _selectedLatencyOption = LatencyOption.For(_latencyMode);
         AudioLatency.Mode = _latencyMode;
@@ -123,18 +129,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _updateTimer.Tick += (_, _) => _ = CheckForUpdatesAsync(manual: false);
         _updateTimer.Start();
 
-        RescanSync();
-        ApplyPerfectSync();
+        // Device enumeration, Perfect sync and auto-start routing are deferred to
+        // InitializeAsync so the window paints immediately.
         UpdateStatus();
-
-        // --safe: start the UI and control API but never open a render stream.
-        // Useful for testing and for support sessions where audio must stay quiet.
-        bool safeMode = Environment.GetCommandLineArgs()
-            .Any(argument => argument.Equals("--safe", StringComparison.OrdinalIgnoreCase));
-
-        if (!safeMode && _autoStart && Devices.Any(d => d.IsEnabled) && !IsRunning)
-            ToggleRouting();
-
         StartControlApi();
 
         // Check GitHub shortly after launch; a newer release opens the update card.
@@ -240,7 +237,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         get
         {
             Version? version = typeof(MainViewModel).Assembly.GetName().Version;
-            return version == null ? "Version 1.3.0" : $"Version {version.Major}.{version.Minor}.{version.Build}";
+            return version == null ? "Version 1.4.0" : $"Version {version.Major}.{version.Minor}.{version.Build}";
         }
     }
 
@@ -291,17 +288,45 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Launches the app at sign-in and keeps it in the tray.</summary>
+    /// <summary>Launches the app at sign-in.</summary>
     public bool LaunchAtLogin
     {
         get => _launchAtLogin;
         set
         {
             if (!Set(ref _launchAtLogin, value)) return;
-            StartupRegistration.SetEnabled(value);
+            StartupRegistration.SetEnabled(value, _startMinimized);
             Save();
         }
     }
+
+    /// <summary>When starting with Windows, open in the tray instead of showing the window.</summary>
+    public bool StartMinimized
+    {
+        get => _startMinimized;
+        set
+        {
+            if (!Set(ref _startMinimized, value)) return;
+            StartupRegistration.SetEnabled(_launchAtLogin, _startMinimized);
+            Save();
+        }
+    }
+
+    public bool IsInitializing
+    {
+        get => _isInitializing;
+        private set
+        {
+            if (!Set(ref _isInitializing, value)) return;
+            OnPropertyChanged(nameof(ShowEmptyState));
+        }
+    }
+
+    public bool ShowEmptyState => !_isInitializing && Devices.Count == 0;
+
+    public string EngineBadgeText => IsRunning ? "ROUTING ACTIVE" : "STANDBY";
+
+    public Brush EngineBadgeBrush => IsRunning ? BadgeLiveBrush : BadgeIdleBrush;
 
     public MicrophoneOption? SelectedMicrophone
     {
@@ -445,6 +470,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!Set(ref _isRunning, value)) return;
             OnPropertyChanged(nameof(StartButtonText));
+            OnPropertyChanged(nameof(EngineBadgeText));
+            OnPropertyChanged(nameof(EngineBadgeBrush));
         }
     }
 
@@ -1175,6 +1202,31 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ApplySnapshots(found);
     }
 
+    /// <summary>
+    /// Called once the window has a frame on screen. Enumerates endpoints, applies
+    /// Perfect sync and starts routing, so none of that blocks the first paint.
+    /// </summary>
+    public async Task InitializeAsync()
+    {
+        if (_initialized || _disposed) return;
+        _initialized = true;
+
+        await _dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+
+        await RescanAsync();
+        ApplyPerfectSync();
+        UpdateStatus();
+        IsInitializing = false;
+
+        // --safe: start the UI and control API but never open a render stream.
+        // Useful for testing and for support sessions where audio must stay quiet.
+        bool safeMode = Environment.GetCommandLineArgs()
+            .Any(argument => argument.Equals("--safe", StringComparison.OrdinalIgnoreCase));
+
+        if (!safeMode && _autoStart && Devices.Any(d => d.IsEnabled) && !IsRunning)
+            ToggleRouting();
+    }
+
     /// <summary>Enumerates on a worker thread; only plain records touch the UI.</summary>
     private async Task RescanAsync()
     {
@@ -1288,6 +1340,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         RefreshMoveState();
 
         OnPropertyChanged(nameof(HasDevices));
+        OnPropertyChanged(nameof(ShowEmptyState));
         OnPropertyChanged(nameof(SummaryText));
         OnPropertyChanged(nameof(HintText));
         OnPropertyChanged(nameof(ShowBluetoothWarning));
@@ -1531,6 +1584,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             MonoOutput = _monoOutput,
             AutoStart = _autoStart,
             LaunchAtLogin = _launchAtLogin,
+            StartMinimized = _startMinimized,
             LatencyMode = _latencyMode.ToString(),
             LowLatency = _latencyMode == LatencyMode.Latency,
             CalibrationMicId = _selectedMicrophone?.Id ?? string.Empty,

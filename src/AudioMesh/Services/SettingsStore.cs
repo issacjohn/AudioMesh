@@ -27,6 +27,7 @@ public sealed class AppSettings
     public bool MonoOutput { get; set; }
     public bool AutoStart { get; set; }
     public bool LaunchAtLogin { get; set; }
+    public bool? StartMinimized { get; set; }
     public bool LowLatency { get; set; }
     public string LatencyMode { get; set; } = string.Empty;
     public string CalibrationMicId { get; set; } = string.Empty;

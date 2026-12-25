@@ -7,9 +7,9 @@
         Icon="Assets/AudioMesh.ico"
         Height="800" Width="1120"
         MinHeight="560" MinWidth="900"
-        Background="{StaticResource AppBackdropBrush}"
+        Background="#000000"
         Foreground="{StaticResource TextBrush}"
-        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontFamily="{StaticResource BodyFont}"
         FontSize="13"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
@@ -37,9 +37,27 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Obsidian glass backdrop: black, faint grid, soft corner glows -->
+        <Grid Grid.Row="0" Grid.RowSpan="3" IsHitTestVisible="False" ClipToBounds="True">
+            <Rectangle Fill="{StaticResource AppBackdropBrush}"/>
+            <Ellipse Width="1100" Height="820" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-460,-520,0,0" Fill="{StaticResource GlowMintBrush}" Opacity="0.7"/>
+            <Ellipse Width="900" Height="900" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-380,-560" Fill="{StaticResource GlowVioletBrush}" Opacity="0.6"/>
+            <Rectangle Fill="{StaticResource HudGridBrush}" Opacity="0.55"/>
+            <Path Data="M0,24 L0,0 L24,0" Stroke="#557CFFCB" StrokeThickness="1"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,12,0,0"/>
+            <Path Data="M0,0 L24,0 L24,24" Stroke="#557CFFCB" StrokeThickness="1"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0"/>
+            <Path Data="M0,0 L0,24 L24,24" Stroke="#557CFFCB" StrokeThickness="1"
+                  HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,12"/>
+            <Path Data="M0,24 L24,24 L24,0" Stroke="#557CFFCB" StrokeThickness="1"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,12"/>
+        </Grid>
+
         <!-- Header -->
-        <Border Grid.Row="0" Background="#E6080B12"
-                BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,0,1" Padding="24,16">
+        <Border Grid.Row="0" Background="#B3000000"
+                BorderBrush="#14FFFFFF" BorderThickness="0,0,0,1" Padding="24,13">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -49,13 +67,22 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="Assets/AudioMesh.ico" Width="26" Height="26"
-                           Margin="0,0,11,0" VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Border Width="40" Height="40" CornerRadius="11" Margin="0,0,12,0"
+                            Background="#14FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
+                        <Image Source="Assets/AudioMesh.ico" Width="24" Height="24"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="AudioMesh" FontSize="19" FontWeight="Bold"/>
-                        <TextBlock Text="one stream · every endpoint" FontSize="11"
-                                   Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                        <TextBlock Text="AUDIOMESH" FontFamily="{StaticResource DisplayFont}"
+                                   FontSize="19" FontWeight="SemiBold" Foreground="#F5F7FA"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Ellipse Width="6" Height="6" Fill="{Binding EngineBadgeBrush}"
+                                     VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding EngineBadgeText}" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="9.5" Foreground="{Binding EngineBadgeBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="  //  ONE STREAM, EVERY ENDPOINT" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="9.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
@@ -153,10 +180,13 @@
             <StackPanel>
                 <Border Background="{StaticResource CardGlassBrush}"
                         BorderBrush="{StaticResource GlassStrokeBrush}"
-                        BorderThickness="1" CornerRadius="16"
-                        Padding="14,12" Margin="0,0,0,8">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
+                        BorderThickness="1" CornerRadius="14"
+                        Padding="16,11,16,12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="CONTROL DECK  //  01" FontFamily="{StaticResource MonoFont}"
+                                   FontSize="9.5" Foreground="{StaticResource MutedBrush}" Margin="3,0,0,9"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.02*"/>
                             <ColumnDefinition Width="1.45*"/>
                             <ColumnDefinition Width="1*"/>
@@ -165,7 +195,7 @@
 
                         <StackPanel Grid.Column="0" Margin="4,0,18,0">
                             <Grid>
-                                <TextBlock Text="Perfect sync" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Perfect sync" FontFamily="{StaticResource DisplayFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding PerfectSync}"
                                               HorizontalAlignment="Right" AutomationProperties.Name="Perfect sync"
                                               ToolTip="Capture from a free, unused output so every speaker shares one pipeline. Needs one free output: nothing plugged in, or a virtual cable."/>
@@ -177,7 +207,7 @@
 
                         <StackPanel Grid.Column="1" Margin="18,0,18,0">
                             <Grid>
-                                <TextBlock Text="Auto align" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Auto align" FontFamily="{StaticResource DisplayFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button Content="Estimate" Style="{StaticResource MiniButton}"
                                             Command="{Binding EstimateCommand}" MinWidth="64" Margin="0,0,6,0"
@@ -207,7 +237,7 @@
 
                         <StackPanel Grid.Column="2" Margin="18,0,18,0">
                             <Grid>
-                                <TextBlock Text="Buffer mode" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Buffer mode" FontFamily="{StaticResource DisplayFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding LatencyEstimate}" FontSize="10"
                                            HorizontalAlignment="Right" VerticalAlignment="Center"
                                            Foreground="{StaticResource MutedBrush}"/>
@@ -232,19 +262,27 @@
 
                         <StackPanel Grid.Column="3" Margin="18,0,4,0">
                             <Grid>
-                                <TextBlock Text="Start with Windows" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Start with Windows" FontFamily="{StaticResource DisplayFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding LaunchAtLogin}"
                                               HorizontalAlignment="Right" AutomationProperties.Name="Start with Windows"
-                                              ToolTip="Launch AudioMesh at sign-in and keep it in the tray"/>
+                                              ToolTip="Launch AudioMesh at sign-in"/>
                             </Grid>
                             <Grid Margin="0,6,0,0">
-                                <TextBlock Text="Start routing" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Start minimized" FontFamily="{StaticResource DisplayFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding StartMinimized}"
+                                              IsEnabled="{Binding LaunchAtLogin}"
+                                              HorizontalAlignment="Right" AutomationProperties.Name="Start minimized"
+                                              ToolTip="At sign-in, start in the notification area instead of opening the window"/>
+                            </Grid>
+                            <Grid Margin="0,6,0,0">
+                                <TextBlock Text="Start routing" FontFamily="{StaticResource DisplayFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding AutoStart}"
                                               HorizontalAlignment="Right" AutomationProperties.Name="Start routing on launch"
                                               ToolTip="Start routing automatically when AudioMesh opens"/>
                             </Grid>
                         </StackPanel>
                     </Grid>
+                    </StackPanel>
                 </Border>
 
                 <Grid Margin="4,0,4,10">
@@ -259,7 +297,7 @@
                 </Grid>
 
                 <TextBlock Text="{Binding SummaryText}" Foreground="{StaticResource MutedBrush}"
-                           FontSize="12" Margin="2,0,0,14"/>
+                           FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="2,0,0,14"/>
 
                 <Border Background="{StaticResource WarnSoftBrush}"
                         BorderBrush="{StaticResource WarnBrush}" BorderThickness="1"
@@ -274,9 +312,12 @@
                     </StackPanel>
                 </Border>
 
+                <TextBlock Text="PROBING AUDIO ENDPOINTS..." FontFamily="{StaticResource MonoFont}" FontSize="11"
+                           Foreground="{StaticResource MutedBrush}" Margin="2,24,0,0"
+                           Visibility="{Binding IsInitializing, Converter={StaticResource BoolToVisibility}}"/>
                 <TextBlock Text="No active playback endpoints found. Connect a device and press Refresh."
                            Foreground="{StaticResource MutedBrush}" Margin="2,24,0,0"
-                           Visibility="{Binding HasDevices, Converter={StaticResource InverseBoolToVisibility}}"/>
+                           Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}"/>
 
                 <ItemsControl ItemsSource="{Binding Devices}">
                     <ItemsControl.ItemTemplate>
@@ -302,9 +343,9 @@
 
                                             <StackPanel VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold"
                                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                                               MaxWidth="360"/>
+                                                               MaxWidth="380"/>
                                                     <Border Background="{Binding BadgeBrush}" CornerRadius="5"
                                                             Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Kind}" FontSize="9.5" FontWeight="Bold"
@@ -318,12 +359,12 @@
                                                     </Border>
                                                 </StackPanel>
 
-                                                <TextBlock Text="{Binding DetailText}" FontSize="11"
+                                                <TextBlock Text="{Binding DetailText}" FontFamily="{StaticResource MonoFont}" FontSize="10.5"
                                                            Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
                                                     <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}"
                                                              VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                    <TextBlock Text="{Binding StatusText}" FontSize="11"
+                                                    <TextBlock Text="{Binding StatusText}" FontFamily="{StaticResource MonoFont}" FontSize="10.5"
                                                                Foreground="{StaticResource MutedBrush}"/>
                                                 </StackPanel>
                                             </StackPanel>
@@ -363,14 +404,14 @@
                                                                       IsEnabled="{Binding IsEnabled}"
                                                                       Margin="0,0,5,0"
                                                                       AutomationProperties.Name="Mute"/>
-                                                        <TextBlock Text="Volume" FontSize="10"
+                                                        <TextBlock Text="VOLUME" FontFamily="{StaticResource MonoFont}" FontSize="9.5"
                                                                    Foreground="{StaticResource MutedBrush}"
                                                                    VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding Volume, StringFormat={}{0:0}%}"
-                                                               FontSize="10" HorizontalAlignment="Right"
+                                                               FontFamily="{StaticResource MonoFont}" FontSize="10" HorizontalAlignment="Right"
                                                                VerticalAlignment="Center"
-                                                               Foreground="{StaticResource MutedBrush}"/>
+                                                               Foreground="{StaticResource TextBrush}"/>
                                                 </Grid>
                                                 <Slider Minimum="0" Maximum="100" Value="{Binding Volume}"
                                                         Style="{StaticResource FlatSlider}" Margin="0,2,0,0"
@@ -379,11 +420,11 @@
 
                                             <StackPanel Grid.Column="2" Width="190">
                                                 <Grid>
-                                                    <TextBlock Text="Sync delay" FontSize="10"
+                                                    <TextBlock Text="SYNC DELAY" FontFamily="{StaticResource MonoFont}" FontSize="9.5"
                                                                Foreground="{StaticResource MutedBrush}"/>
                                                     <TextBlock Text="{Binding DelayMs, StringFormat={}{0:0} ms}"
-                                                               FontSize="10" HorizontalAlignment="Right"
-                                                               Foreground="{StaticResource MutedBrush}"/>
+                                                               FontFamily="{StaticResource MonoFont}" FontSize="10" HorizontalAlignment="Right"
+                                                               Foreground="{StaticResource TextBrush}"/>
                                                 </Grid>
                                                 <Slider Minimum="0" Maximum="500" Value="{Binding DelayMs}"
                                                         Style="{StaticResource FlatSlider}" Margin="0,2,0,0"
@@ -391,7 +432,7 @@
                                             </StackPanel>
 
                                             <StackPanel Grid.Column="3" Width="160" Margin="20,0,0,0">
-                                                <TextBlock Text="Channel" FontSize="10"
+                                                <TextBlock Text="CHANNEL" FontFamily="{StaticResource MonoFont}" FontSize="9.5"
                                                            Foreground="{StaticResource MutedBrush}"/>
                                                 <ComboBox Style="{StaticResource FlatCombo}" Margin="0,3,0,0"
                                                           ItemsSource="{Binding Source={x:Static vm:ChannelOption.All}}"
@@ -474,12 +515,17 @@
         </ScrollViewer>
 
         <!-- Footer -->
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="24,12">
+        <Border Grid.Row="2" Background="#CC000000"
+                BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" Padding="24,10">
             <StackPanel>
-                <TextBlock Text="{Binding StatusText}" FontSize="12"/>
+                <StackPanel Orientation="Horizontal">
+                    <Rectangle Width="3" Height="12" RadiusX="1.5" RadiusY="1.5"
+                               Fill="{StaticResource AccentBrush}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StatusText}" FontFamily="{StaticResource MonoFont}"
+                               FontSize="11.5" Foreground="{StaticResource TextBrush}"/>
+                </StackPanel>
                 <TextBlock Text="{Binding HintText}" FontSize="11" TextWrapping="Wrap"
-                           Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                           Foreground="{StaticResource MutedBrush}" Margin="12,4,0,0"/>
             </StackPanel>
         </Border>
 

@@ -14,14 +14,14 @@ namespace AudioMesh.ViewModels;
 
 public sealed class DeviceViewModel : ObservableObject
 {
-    private static readonly Brush BluetoothBrush = Freeze("#6FA8FF");
-    private static readonly Brush HdmiBrush = Freeze("#F2A33A");
-    private static readonly Brush UsbBrush = Freeze("#35C58A");
-    private static readonly Brush AnalogBrush = Freeze("#9AA6C0");
-    private static readonly Brush BluetoothSoft = Freeze("#1A6FA8FF");
-    private static readonly Brush HdmiSoft = Freeze("#1AF2A33A");
-    private static readonly Brush UsbSoft = Freeze("#1A35C58A");
-    private static readonly Brush AnalogSoft = Freeze("#1A9AA6C0");
+    private static readonly Brush BluetoothBrush = Freeze("#8AB4FF");
+    private static readonly Brush HdmiBrush = Freeze("#FFC15E");
+    private static readonly Brush UsbBrush = Freeze("#7CFFCB");
+    private static readonly Brush AnalogBrush = Freeze("#B9C2CE");
+    private static readonly Brush BluetoothSoft = Freeze("#1A8AB4FF");
+    private static readonly Brush HdmiSoft = Freeze("#1AFFC15E");
+    private static readonly Brush UsbSoft = Freeze("#1A7CFFCB");
+    private static readonly Brush AnalogSoft = Freeze("#1AB9C2CE");
     private static readonly Brush OkBrush = Freeze("#35C58A");
     private static readonly Brush WarnBrush = Freeze("#F2A33A");
     private static readonly Brush ErrorBrush = Freeze("#FF5F57");

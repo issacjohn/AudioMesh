@@ -81,8 +81,11 @@ change — no clicks, no gaps.
   installer download
 - **Per-speaker EQ**: 10 graphic bands, bass/treble shelves, volume-aware loudness, presets
   and a live response curve
-- **Start with Windows** and **Start routing** toggles, plus a **Refresh** button that re-reads
-  both speakers and microphones (with a spinning indicator)
+- **Start with Windows**, **Start minimized** (sign in straight to the tray) and **Start routing**
+  toggles, plus a **Refresh** button that re-reads both speakers and microphones
+- **Obsidian-glass HUD** interface on pure black with translucent glass panels and a monospaced
+  telemetry line; endpoint scanning and routing are deferred until after the first frame so the
+  window opens in about half a second
 - Closing or minimizing keeps AudioMesh in the notification area; **Exit** in the tray menu
   quits it, and launching it again brings the running window forward
 - Remembers the window position/size and launches a single instance
@@ -132,8 +135,9 @@ dotnet build .\src\AudioMesh\AudioMesh.csproj -c Release
    ≈ 150–250 ms behind a wired device (tune by ear with the test tone — the click should land at
    the same instant on every device).
 6. Press **Start routing**, or enable **Start routing** in the setup deck so it happens
-   automatically. Turn on **Start with Windows** to launch at sign-in; closing or minimizing
-   keeps AudioMesh in the notification area until you choose **Exit** from its menu.
+   automatically. Turn on **Start with Windows** to launch at sign-in and **Start minimized** to
+   open straight into the notification area; closing or minimizing keeps AudioMesh in the
+   notification area until you choose **Exit** from its menu.
 7. Play something in any application.
 
 For video, choose **Latency** in **Buffer mode**; it removes roughly 200 ms of buffering

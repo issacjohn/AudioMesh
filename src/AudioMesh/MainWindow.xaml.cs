@@ -30,11 +30,13 @@ public partial class MainWindow : Window
 
         string[] args = Environment.GetCommandLineArgs();
         bool startHidden = args.Any(a =>
-            a.Equals("--autostart", StringComparison.OrdinalIgnoreCase) ||
-            a.Equals("--tray", StringComparison.OrdinalIgnoreCase));
+            a.Equals("--tray", StringComparison.OrdinalIgnoreCase) ||
+            a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
 
         if (startHidden)
             Loaded += (_, _) => HideToTray(showBalloon: false);
+
+        Loaded += async (_, _) => await _viewModel.InitializeAsync();
 
         Closed += (_, _) =>
         {
